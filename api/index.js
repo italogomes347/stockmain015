@@ -197,8 +197,6 @@ async function getOrCreateSharedInventory(folders, users) {
   let sharedId = await findJsonFile(sharedName, folders.usersId);
   if (sharedId) return { id: sharedId, data: await readJsonFile(sharedId) };
 
-  // Migração única: preserva os arquivos individuais e cria um backup integral antes
-  // de consolidar os estoques em um único inventário compartilhado.
   const legacy = [];
   for (const user of users) {
     const legacyId = await findJsonFile(`${user.id}.json`, folders.usersId);
@@ -298,8 +296,6 @@ export default async function handler(req, res) {
         setCookie(res, '', 0);
         return send(res, 200, { authenticated: false });
       }
-      // O perfil e a permissão são sempre lidos do índice atual do Drive,
-      // nunca do papel antigo congelado no cookie de login.
       const currentRole = currentUser.email === ADMIN_EMAIL ? 'admin' : (currentUser.role || 'user');
       return send(res, 200, { authenticated: true, user: publicUser({ ...currentUser, role: currentRole }) });
     }
@@ -346,7 +342,6 @@ export default async function handler(req, res) {
     const folders = await ensureFolders();
     const fileName = `${session.sub}.json`;
     let fileId = await findJsonFile(fileName, folders.usersId);
-
 
     if (action === 'listManagedUsers') {
       if (!isAdmin) return send(res, 403, { error: 'Somente o administrador pode consultar todas as contas.' });
@@ -514,7 +509,11 @@ export default async function handler(req, res) {
       status: error?.response?.status ?? error?.status ?? null,
       message: String(error?.message || 'Unknown error').slice(0, 300)
     });
-    const message = error.message?.includes('Configuração do servidor') ? error.message : 'Não foi possível concluir a operação. Verifique a configuração do Google Drive.';
+    const providerCode = String(error?.response?.data?.error || error?.code || error?.message || '');
+    if (providerCode.includes('invalid_grant')) {
+      return send(res, 503, { error: 'A autorização do Google Drive expirou ou foi revogada. O administrador precisa autorizar novamente o StockMain em /api/oauth e atualizar GOOGLE_REFRESH_TOKEN na Vercel.' });
+    }
+    const message = error.message?.includes('Configuração do servidor') ? error.message : 'Não foi possível concluir a operação. Verifique a conexão e as variáveis do Google Drive na Vercel.';
     return send(res, 500, { error: message });
   }
 }
