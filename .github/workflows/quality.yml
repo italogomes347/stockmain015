@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - develop
+      - 'integration/**'
       - higor
       - italo
       - davi
+      - 'integration/**'
       - 'feature/**'
   pull_request:
     branches:
