@@ -47,6 +47,14 @@ test('impede códigos de produto duplicados', () => {
   }, [{ id: 'PRD-001' }]), 'Esse código já está sendo utilizado por outro produto.');
 });
 
+test('permite manter o próprio código durante a edição', () => {
+  assert.equal(validateProduct({ id: 'PRD-001', name: 'Teclado atualizado', category: 'Periféricos', quantity: 2, minimum: 1, price: 89.9 }, [{ id: 'PRD-001' }], 'PRD-001'), '');
+});
+
+test('impede alterar para o código de outro produto', () => {
+  assert.equal(validateProduct({ id: 'PRD-002', name: 'Teclado', category: 'Periféricos', quantity: 2, minimum: 1, price: 89.9 }, [{ id: 'PRD-001' }, { id: 'PRD-002' }], 'PRD-001'), 'Esse código já está sendo utilizado por outro produto.');
+});
+
 test('formata valores em reais', () => {
   assert.match(formatCurrency(1250), /1\.250,00/);
 });
