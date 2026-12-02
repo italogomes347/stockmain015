@@ -1,7 +1,7 @@
-import { ArrowDownRight, ArrowUpRight, Package, Trash2, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Package, Pencil, Trash2, X } from 'lucide-react';
 import { formatCurrency } from '../utils/inventory.js';
 
-export default function ProductDetailsDialog({ product, activities = [], onClose, onRestock, onDelete }) {
+export default function ProductDetailsDialog({ product, activities = [], onClose, onRestock, onDelete, onEdit }) {
   const history = activities.filter((activity) => {
     const detail = String(activity.detail || '').toLocaleLowerCase('pt-BR');
     return detail.includes(String(product.name || '').toLocaleLowerCase('pt-BR')) || detail.includes(String(product.id || '').toLocaleLowerCase('pt-BR'));
@@ -29,7 +29,7 @@ export default function ProductDetailsDialog({ product, activities = [], onClose
           {history.length ? history.map((item) => <div className="product-detail-history-item" key={item.id}><span>{item.type === 'entrada' ? <ArrowDownRight size={14} /> : item.type === 'saida' ? <ArrowUpRight size={14} /> : null} {item.title} · {item.detail}</span><time>{item.time}</time></div>) : <p className="empty-state">Nenhuma movimentação encontrada para este produto.</p>}
         </section>
         <footer className="product-detail-actions">
-          <button className="button button--secondary" type="button" onClick={onClose}>Fechar</button>
+          <button className="button button--secondary" type="button" onClick={onEdit}><Pencil size={15} /> Editar produto</button><button className="button button--secondary" type="button" onClick={onClose}>Fechar</button>
           <button className="button button--primary" type="button" onClick={onRestock}>Registrar entrada / reposição</button>
         </footer>
       </section>
