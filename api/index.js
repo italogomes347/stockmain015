@@ -509,7 +509,11 @@ export default async function handler(req, res) {
       status: error?.response?.status ?? error?.status ?? null,
       message: String(error?.message || 'Unknown error').slice(0, 300)
     });
-    const message = error.message?.includes('Configuração do servidor') ? error.message : 'Não foi possível concluir a operação. Verifique a configuração do Google Drive.';
+    const providerCode = String(error?.response?.data?.error || error?.code || error?.message || '');
+    if (providerCode.includes('invalid_grant')) {
+      return send(res, 503, { error: 'A autorização do Google Drive expirou ou foi revogada. O administrador precisa autorizar novamente o StockMain em /api/oauth e atualizar GOOGLE_REFRESH_TOKEN na Vercel.' });
+    }
+    const message = error.message?.includes('Configuração do servidor') ? error.message : 'Não foi possível concluir a operação. Verifique a conexão e as variáveis do Google Drive na Vercel.';
     return send(res, 500, { error: message });
   }
 }
