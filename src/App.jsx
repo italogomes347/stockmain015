@@ -464,8 +464,9 @@ function InventoryApp({ user, onLogout, onProfileUpdate }) {
   const handleUpdateProduct = async (product) => {
     const previousProducts = products;
     const previousActivities = activities;
+    const originalId = editingProduct?.id || product.id;
     const updatedProduct = { ...product, status: getProductStatus(product) };
-    const nextProducts = products.map((item) => item.id === updatedProduct.id ? updatedProduct : item);
+    const nextProducts = products.map((item) => item.id === originalId ? updatedProduct : item);
     const nextActivities = [{
       id: crypto.randomUUID(),
       title: 'Produto atualizado',
