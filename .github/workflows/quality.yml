@@ -9,6 +9,7 @@ on:
       - italo
       - davi
       - 'feature/**'
+      - 'integration/**'
   pull_request:
     branches:
       - main
