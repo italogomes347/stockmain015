@@ -29,7 +29,7 @@ export default function ProductDetailsDialog({ product, activities = [], onClose
           {history.length ? history.map((item) => <div className="product-detail-history-item" key={item.id}><span>{item.type === 'entrada' ? <ArrowDownRight size={14} /> : item.type === 'saida' ? <ArrowUpRight size={14} /> : null} {item.title} · {item.detail}</span><time>{item.time}</time></div>) : <p className="empty-state">Nenhuma movimentação encontrada para este produto.</p>}
         </section>
         <footer className="product-detail-actions">
-          <button className="button button--secondary" type="button" onClick={onEdit}><Pencil size={15} /> Editar produto</button><button className="button button--secondary" type="button" onClick={onClose}>Fechar</button>
+          <button className="button button--secondary" type="button" onClick={onEdit}><Pencil size={15} /> Editar produto</button><button className="button button--secondary" type="button" onClick={onDelete}><Trash2 size={15} /> Excluir</button><button className="button button--secondary" type="button" onClick={onClose}>Fechar</button>
           <button className="button button--primary" type="button" onClick={onRestock}>Registrar entrada / reposição</button>
         </footer>
       </section>
