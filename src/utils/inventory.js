@@ -22,7 +22,7 @@ export function createProductId(products) {
   return `PRD-${String(highestId + 1).padStart(3, '0')}`;
 }
 
-export function validateProduct(product, products) {
+export function validateProduct(product, products, currentId = '') {
   if (!product.name.trim()) return 'Informe o nome do produto.';
   if (!product.category.trim()) return 'Informe a categoria do produto.';
   if (!Number.isInteger(Number(product.quantity)) || Number(product.quantity) < 0) {
@@ -34,7 +34,7 @@ export function validateProduct(product, products) {
   if (!Number.isFinite(Number(product.price)) || Number(product.price) < 0) {
     return 'Informe um preço válido.';
   }
-  if (products.some((item) => item.id.toLocaleLowerCase('pt-BR') === product.id.trim().toLocaleLowerCase('pt-BR'))) {
+  if (products.some((item) => item.id.toLocaleLowerCase('pt-BR') === product.id.trim().toLocaleLowerCase('pt-BR') && item.id.toLocaleLowerCase('pt-BR') !== String(currentId).trim().toLocaleLowerCase('pt-BR'))) {
     return 'Esse código já está sendo utilizado por outro produto.';
   }
   return '';
