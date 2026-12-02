@@ -4,8 +4,8 @@ Sistema web de gestão de estoque desenvolvido com React, JavaScript e Vite.
 
 ## Funcionalidades
 
-- Cadastro de produtos com código, categoria, quantidade, estoque mínimo e preço.
-- Consulta e pesquisa de produtos.
+- Cadastro, consulta, edição e exclusão de produtos com código, categoria, quantidade, estoque mínimo e preço.
+- Pesquisa e filtros de produtos.
 - Cálculo do valor total do estoque.
 - Identificação de produtos com estoque baixo ou zerado.
 - Registro de entradas e saídas, com bloqueio de saídas acima do saldo disponível.
@@ -105,7 +105,7 @@ A publicação será realizada pela Vercel, conectando o repositório GitHub e c
 
 ## Estado da implementação
 
-O código contempla cadastro e consulta de produtos, entradas e saídas, alertas de estoque mínimo, pesquisa, relatórios e exportação CSV. A persistência usa arquivos JSON no Google Drive, sem banco de dados. A integração precisa de validação no ambiente real antes de ser considerada pronta. Antes de considerar a aplicação pronta para produção, execute build, lint e testes reais de cadastro, login, persistência após recarga, isolamento entre contas e permissões do Drive.
+O código contempla cadastro, consulta, edição e exclusão de produtos, entradas e saídas, alertas de estoque mínimo, pesquisa, relatórios e exportação CSV. A persistência usa arquivos JSON no Google Drive, sem banco de dados. A integração precisa de validação no ambiente real antes de ser considerada pronta. Antes de considerar a aplicação pronta para produção, execute build, lint e testes reais de cadastro, login, persistência após recarga, isolamento entre contas e permissões do Drive.
 
 Também precisam ser tratados e testados aspectos como limitação de tentativas de login e concorrência na atualização dos arquivos JSON. O projeto deve ser validado com estoque inicialmente vazio. Produtos e movimentações devem ser criados por meio da própria aplicação; dados de demonstração não devem ser usados como se fossem registros reais.
 
@@ -144,4 +144,4 @@ Execute os testes das regras utilitárias com:
 npm test
 ```
 
-Os testes automatizados cobrem cálculos de estoque, classificação de disponibilidade, geração de identificadores, validação e formatação monetária. Eles não substituem testes de interface, autenticação, Google Drive, permissões, sincronização ou publicação.
+Os testes automatizados cobrem cálculos de estoque, classificação de disponibilidade, geração de identificadores, validação de cadastro e edição, prevenção de códigos duplicados e formatação monetária. Eles não substituem testes de interface, autenticação, Google Drive, permissões, sincronização ou publicação.
