@@ -270,6 +270,7 @@ function InventoryApp({ user, onLogout, onProfileUpdate }) {
   const [activePage, setActivePage] = useState('Visão geral');
   const [products, setProducts] = useState([]);  const [activities, setActivities] = useState([]);
   const [isProductDialogOpen, setIsProductDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
   const [isMovementDialogOpen, setIsMovementDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -454,6 +455,53 @@ function InventoryApp({ user, onLogout, onProfileUpdate }) {
         setProducts(products);
         setActivities(activities);
         setStorageError(error.message || 'Não foi possível salvar no Google Drive. As alterações locais foram revertidas.');
+      }
+    } finally {
+      saveInFlightRef.current = false;
+    }
+  };
+
+  const handleUpdateProduct = async (product) => {
+    const previousProducts = products;
+    const previousActivities = activities;
+    const originalId = editingProduct?.id || product.id;
+    const updatedProduct = { ...product, status: getProductStatus(product) };
+    const nextProducts = products.map((item) => item.id === originalId ? updatedProduct : item);
+    const nextActivities = [{
+      id: crypto.randomUUID(),
+      title: 'Produto atualizado',
+      detail: `${updatedProduct.name} · código ${updatedProduct.id}`,
+      time: new Date().toLocaleString('pt-BR'),
+      type: 'ajuste',
+      createdAt: new Date().toISOString()
+    }, ...activities].slice(0, 500);
+    setProducts(nextProducts);
+    setActivities(nextActivities);
+    setEditingProduct(null);
+    setSelectedProduct(null);
+    setIsProductDialogOpen(false);
+    saveInFlightRef.current = true;
+    try {
+      const saved = await saveInventory({ products: nextProducts, activities: nextActivities, expectedUpdatedAt: lastUpdatedAtRef.current || lastUpdatedAt });
+      lastUpdatedAtRef.current = saved.updatedAt || '';
+      setLastUpdatedAt(saved.updatedAt || '');
+      setStorageError('');
+    } catch (error) {
+      if (error.conflict) {
+        try {
+          const remote = await getInventory();
+          setProducts(remote.products || []);
+          setActivities(remote.activities || []);
+          lastUpdatedAtRef.current = remote.updatedAt || '';
+          setLastUpdatedAt(remote.updatedAt || '');
+          setStorageError('Outro acesso atualizou o estoque. Os dados mais recentes foram carregados; confira o produto antes de repetir a alteração.');
+        } catch {
+          setStorageError('Não foi possível sincronizar agora. Tente novamente em instantes.');
+        }
+      } else {
+        setProducts(previousProducts);
+        setActivities(previousActivities);
+        setStorageError(error.message || 'Não foi possível salvar as alterações do produto no Google Drive.');
       }
     } finally {
       saveInFlightRef.current = false;
@@ -865,13 +913,14 @@ function InventoryApp({ user, onLogout, onProfileUpdate }) {
             <Menu size={20} strokeWidth={1.9} /><span>Mais</span>
           </button>
         </nav>
-        {selectedProduct && <ProductDetailsDialog product={selectedProduct} activities={activities} onClose={() => setSelectedProduct(null)} onRestock={() => { setSelectedProduct(null); setIsMovementDialogOpen(true); }} onDelete={() => handleDeleteProduct(selectedProduct)} />}
+        {selectedProduct && <ProductDetailsDialog product={selectedProduct} activities={activities} onClose={() => setSelectedProduct(null)} onRestock={() => { setSelectedProduct(null); setIsMovementDialogOpen(true); }} onDelete={() => handleDeleteProduct(selectedProduct)} onEdit={() => { setEditingProduct(selectedProduct); setSelectedProduct(null); }} />}
         {isMovementDialogOpen && <MovementDialog products={products} onClose={() => setIsMovementDialogOpen(false)} onSave={handleStockMovement} />}
-        {isProductDialogOpen && (
+        {(isProductDialogOpen || editingProduct) && (
           <ProductDialog
-            onClose={() => setIsProductDialogOpen(false)}
-            onSave={handleCreateProduct}
+            onClose={() => { setIsProductDialogOpen(false); setEditingProduct(null); }}
+            onSave={editingProduct ? handleUpdateProduct : handleCreateProduct}
             products={products}
+            product={editingProduct}
           />
         )}
       </main>
@@ -976,8 +1025,9 @@ function App() {
         credentials: 'same-origin',
         body: JSON.stringify({ action: authMode, ...authForm })
       });
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (!response.ok) throw new Error(data.error || 'Não foi possível autenticar.');
+      if (!data.authenticated || !data.user) throw new Error('O servidor não confirmou a autenticação. Tente novamente.');
       setSession(data);
     } catch (error) {
       setAuthError(error.message || 'Falha ao conectar com o servidor.');

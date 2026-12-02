@@ -11,8 +11,9 @@ const emptyProduct = {
   price: '0'
 };
 
-function ProductDialog({ onClose, onSave, products }) {
-  const [form, setForm] = useState(emptyProduct);
+function ProductDialog({ onClose, onSave, products, product = null }) {
+  const originalProductId = product?.id || '';
+  const [form, setForm] = useState(() => product ? { ...product, quantity: String(product.quantity), minimum: String(product.minimum), price: String(product.price) } : emptyProduct);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,14 +35,14 @@ function ProductDialog({ onClose, onSave, products }) {
     event.preventDefault();
     const product = {
       ...form,
-      id: form.id.trim(),
+      id: form.id.trim() || originalProductId,
       name: form.name.trim(),
       category: form.category.trim(),
       quantity: Number(form.quantity),
       minimum: Number(form.minimum),
       price: Number(form.price)
     };
-    const validationError = validateProduct(product, products);
+    const validationError = validateProduct(product, products, originalProductId);
 
     if (validationError) {
       setError(validationError);
@@ -60,7 +61,7 @@ function ProductDialog({ onClose, onSave, products }) {
           <div className="product-dialog__title">
             <span><PackagePlus size={21} /></span>
             <div>
-              <h2 id="product-dialog-title">Cadastrar produto</h2>
+              <h2 id="product-dialog-title">{product ? 'Editar produto' : 'Cadastrar produto'}</h2>
               <p>Adicione um item ao catálogo do estoque.</p>
             </div>
           </div>
@@ -94,7 +95,7 @@ function ProductDialog({ onClose, onSave, products }) {
           {error && <p className="product-form__error" role="alert"><AlertCircle size={16} />{error}</p>}
           <footer className="product-form__actions">
             <button className="button button--secondary" type="button" onClick={onClose}>Cancelar</button>
-            <button className="button button--primary" type="submit">Cadastrar produto</button>
+            <button className="button button--primary" type="submit">{product ? 'Salvar alterações' : 'Cadastrar produto'}</button>
           </footer>
         </form>
       </section>

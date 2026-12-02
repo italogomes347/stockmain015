@@ -4,8 +4,8 @@ Sistema web de gestão de estoque desenvolvido com React, JavaScript e Vite.
 
 ## Funcionalidades
 
-- Cadastro de produtos com código, categoria, quantidade, estoque mínimo e preço.
-- Consulta e pesquisa de produtos.
+- Cadastro, consulta, edição e exclusão de produtos com código, categoria, quantidade, estoque mínimo e preço.
+- Pesquisa e filtros de produtos.
 - Cálculo do valor total do estoque.
 - Identificação de produtos com estoque baixo ou zerado.
 - Registro de entradas e saídas, com bloqueio de saídas acima do saldo disponível.
@@ -105,6 +105,43 @@ A publicação será realizada pela Vercel, conectando o repositório GitHub e c
 
 ## Estado da implementação
 
-O código contempla cadastro e consulta de produtos, entradas e saídas, alertas de estoque mínimo, pesquisa, relatórios e exportação CSV. A persistência usa arquivos JSON no Google Drive, sem banco de dados. A integração precisa de validação no ambiente real antes de ser considerada pronta. Antes de considerar a aplicação pronta para produção, execute build, lint e testes reais de cadastro, login, persistência após recarga, isolamento entre contas e permissões do Drive.
+O código contempla cadastro, consulta, edição e exclusão de produtos, entradas e saídas, alertas de estoque mínimo, pesquisa, relatórios e exportação CSV. A persistência usa arquivos JSON no Google Drive, sem banco de dados. A integração precisa de validação no ambiente real antes de ser considerada pronta. Antes de considerar a aplicação pronta para produção, execute build, lint e testes reais de cadastro, login, persistência após recarga, isolamento entre contas e permissões do Drive.
 
 Também precisam ser tratados e testados aspectos como limitação de tentativas de login e concorrência na atualização dos arquivos JSON. O projeto deve ser validado com estoque inicialmente vazio. Produtos e movimentações devem ser criados por meio da própria aplicação; dados de demonstração não devem ser usados como se fossem registros reais.
+
+
+## Requisitos acadêmicos e evidências
+
+| Requisito | Evidência no projeto | Validação necessária |
+| --- | --- | --- |
+| React e JavaScript | Componentes funcionais, estado e eventos React | Demonstrar os fluxos durante a apresentação |
+| HTML e CSS responsivo | Interface adaptável e estilos próprios | Conferir desktop e dispositivos móveis |
+| Arrays, objetos e funções | Dados de produtos, movimentações e funções utilitárias | Explicar exemplos reais do código |
+| Métodos de array | Operações de listagem, filtragem e localização | Confirmar map, filter e find nos fluxos usados |
+| Formulários e validações | Cadastro de conta e produtos | Testar dados válidos, inválidos e duplicados |
+| Persistência | Arquivos JSON no Google Drive por funções serverless | Testar cadastro, login e recarga com o Drive autorizado |
+| Gestão de estoque | Produtos, entradas, saídas, alertas e relatórios | Executar testes funcionais completos |
+| Kanban | Quadro Trello da equipe | Manter cartões coerentes com o trabalho realizado |
+| Git e GitHub | Branches de integrantes e branch de integração | Revisar commits, PRs e contribuições dos três integrantes |
+| Protótipo Figma | Fluxos e telas do StockMain | Validar navegação e consistência com a aplicação |
+| Publicação | Vercel com funções serverless | Validar ambiente, domínio e variáveis sensíveis |
+| Apresentação | Demonstração e explicação técnica | Preparar participação dos três integrantes |
+
+## Organização das branches
+
+- feature/italo-redesign: identidade visual e experiência de interface.
+- feature/higor-stability: testes automatizados e estabilidade das regras de estoque.
+- feature/davi-documentation: documentação dos requisitos acadêmicos e evidências.
+- integration/stockmain-final: consolidação das contribuições revisadas antes de qualquer atualização da branch de produção.
+
+As branches individuais devem conter contribuições verificáveis de seus respectivos integrantes. A branch de integração não substitui revisão, testes ou aprovação da equipe. A branch main permanece protegida até a validação final.
+
+## Testes automatizados
+
+Execute os testes das regras utilitárias com:
+
+```bash
+npm test
+```
+
+Os testes automatizados cobrem cálculos de estoque, classificação de disponibilidade, geração de identificadores, validação de cadastro e edição, prevenção de códigos duplicados e formatação monetária. Eles não substituem testes de interface, autenticação, Google Drive, permissões, sincronização ou publicação.
