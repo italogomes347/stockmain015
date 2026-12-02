@@ -12,6 +12,7 @@ const emptyProduct = {
 };
 
 function ProductDialog({ onClose, onSave, products, product = null }) {
+  const originalProductId = product?.id || '';
   const [form, setForm] = useState(() => product ? { ...product, quantity: String(product.quantity), minimum: String(product.minimum), price: String(product.price) } : emptyProduct);
   const [error, setError] = useState('');
 
@@ -41,7 +42,7 @@ function ProductDialog({ onClose, onSave, products, product = null }) {
       minimum: Number(form.minimum),
       price: Number(form.price)
     };
-    const validationError = validateProduct(product, products, form.id);
+    const validationError = validateProduct(product, products, originalProductId);
 
     if (validationError) {
       setError(validationError);
