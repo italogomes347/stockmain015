@@ -976,8 +976,9 @@ function App() {
         credentials: 'same-origin',
         body: JSON.stringify({ action: authMode, ...authForm })
       });
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (!response.ok) throw new Error(data.error || 'Não foi possível autenticar.');
+      if (!data.authenticated || !data.user) throw new Error('O servidor não confirmou a autenticação. Tente novamente.');
       setSession(data);
     } catch (error) {
       setAuthError(error.message || 'Falha ao conectar com o servidor.');
