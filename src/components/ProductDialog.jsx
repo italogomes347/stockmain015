@@ -35,7 +35,7 @@ function ProductDialog({ onClose, onSave, products, product = null }) {
     event.preventDefault();
     const product = {
       ...form,
-      id: form.id.trim(),
+      id: form.id.trim() || originalProductId,
       name: form.name.trim(),
       category: form.category.trim(),
       quantity: Number(form.quantity),
